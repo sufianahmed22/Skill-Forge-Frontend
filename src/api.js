@@ -3,7 +3,7 @@ import axios from "axios";
 
 // Create Axios instance
 const API = axios.create({
-  baseURL: "https://skill-forge-backend-two.vercel.app/api", // change if your backend URL is different
+ baseURL: "https://skill-forge-back.vercel.app/api",
 });
 
 // ✅ Request interceptor to attach token automatically
