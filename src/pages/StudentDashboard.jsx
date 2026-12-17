@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
 import API from "../api"; // your api.js with token included
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -18,10 +17,9 @@ import DiscussionForums from "../components/student/dashboard/DiscussionForums";
 import CourseInfo from "../components/student/dashboard/CourseInfo";
 import Resources from "../components/student/dashboard/Resources";
 import FinalProject from "../components/student/dashboard/FinalProject";
+import Seo from "../components/Seo";
 
 const StudentDashboard = () => {
-  const { currentUser } = useSelector((state) => state.auth);
-
   // studentCourses stays as array of objects from API
   const [studentCourses, setStudentCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -214,11 +212,11 @@ const StudentDashboard = () => {
     setRefreshKey((prev) => prev + 1);
   };
 
-  if (loading) return <div className="text-white p-6">Loading courses...</div>;
+  if (loading) return <div className="text-spark p-6">Loading courses...</div>;
 
   // ✅ SHARED: Render function for main content (used in all cases)
   const renderMainContent = () => (
-    <div className="flex-1 p-6 bg-white overflow-y-auto">
+    <div className="flex-1 p-6 bg-panel overflow-y-auto">
       <div className="max-w-5xl mx-auto space-y-4">
         {/* Course View (existing) */}
         {activeView === "Course" && activeIndex === null && currentModule && (
@@ -228,7 +226,7 @@ const StudentDashboard = () => {
             currentCourse={currentCourse}
             completedModules={completedModules}
             totalModules={totalModules}
-            expanded={true}
+            expanded={expandedSections[selectedModuleIndex] !== false}
             toggleSection={toggleSection}
             content={content}
             setActiveIndex={setActiveIndex}
@@ -270,7 +268,7 @@ const StudentDashboard = () => {
             "Resources",
             "Course Info",
           ].includes(activeView) && (
-            <div className="text-white text-center py-8">
+            <div className="text-spark text-center py-8">
               View coming soon...
             </div>
           )}
@@ -325,8 +323,9 @@ const StudentDashboard = () => {
   if (studentCourses.length === 0) {
     return (
       <>
+        <Seo title="Student Dashboard" path="/student" noIndex />
         <Header />
-        <div className="min-h-screen bg-white text-white flex">
+        <div className="min-h-screen bg-ink text-spark flex">
           <Sidebar
             selectedCourse={selectedCourse}
             setSelectedCourse={setSelectedCourse}
@@ -339,14 +338,14 @@ const StudentDashboard = () => {
           />
           {renderMainContent()}{" "}
           {/* ✅ Use shared render - but override with message below */}
-          <div className="flex-1 p-6 bg-white overflow-y-auto flex items-center justify-center z-10 absolute inset-0">
+          <div className="flex-1 p-6 bg-panel overflow-y-auto flex items-center justify-center z-10 absolute inset-0">
             {" "}
             {/* Overlay message */}
             <div className="text-center">
-              <h2 className="text-2xl font-semibold text-purple-400 mb-4">
+              <h2 className="text-2xl font-semibold text-ember-hot mb-4">
                 No Purchased Courses
               </h2>
-              <p className="text-gray-400">
+              <p className="text-steel-dim">
                 You haven't purchased any courses yet. Browse our catalog to get
                 started!
               </p>
@@ -368,8 +367,9 @@ const StudentDashboard = () => {
   if (!currentCourse) {
     return (
       <>
+        <Seo title="Student Dashboard" path="/student" noIndex />
         <Header />
-        <div className="min-h-screen bg-black text-white flex">
+        <div className="min-h-screen bg-ink text-spark flex">
           <Sidebar
             selectedCourse={selectedCourse}
             setSelectedCourse={setSelectedCourse}
@@ -382,14 +382,14 @@ const StudentDashboard = () => {
           />
           {renderMainContent()}{" "}
           {/* ✅ Use shared render - but override with message below */}
-          <div className="flex-1 p-6 bg-black overflow-y-auto flex items-center justify-center z-10 absolute inset-0">
+          <div className="flex-1 p-6 bg-ink overflow-y-auto flex items-center justify-center z-10 absolute inset-0">
             {" "}
             {/* Overlay message */}
             <div className="text-center">
-              <h2 className="text-2xl font-semibold text-purple-400 mb-4">
+              <h2 className="text-2xl font-semibold text-ember-hot mb-4">
                 No Course Selected
               </h2>
-              <p className="text-gray-400">
+              <p className="text-steel-dim">
                 Please select a course from the sidebar.
               </p>
             </div>
@@ -409,8 +409,9 @@ const StudentDashboard = () => {
   // ✅ MAIN RETURN: Now uses the shared renderMainContent() for full conditionals
   return (
     <>
+      <Seo title="Student Dashboard" path="/student" noIndex />
       <Header />
-      <div className="min-h-screen bg-black text-white flex">
+      <div className="min-h-screen bg-ink text-spark flex">
         <Sidebar
           selectedCourse={selectedCourse}
           setSelectedCourse={setSelectedCourse}

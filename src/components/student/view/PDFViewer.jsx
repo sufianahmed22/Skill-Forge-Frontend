@@ -61,9 +61,9 @@ const PDFViewer = ({
   }, [onReadyForNext]);
 
   return (
-    <div className="relative bg-white text-gray-800 p-4 space-y-6 rounded-xl shadow-lg border border-gray-300">
+    <div className="relative bg-panel text-spark p-4 space-y-6 rounded-xl shadow-lg border border-line">
       {/* PDF Display */}
-      <div className="relative w-full h-[80vh] bg-gray-100 rounded overflow-hidden">
+      <div className="relative w-full h-[80vh] bg-panel-raised rounded overflow-hidden">
         <iframe
           ref={iframeRef}
           src={fileUrl}
@@ -73,17 +73,17 @@ const PDFViewer = ({
         <div className="absolute top-2 right-2 flex space-x-2 z-10">
           <button
             onClick={handleFullscreen}
-            className="p-2 bg-gray-200 hover:bg-gray-300 rounded-full"
+            className="p-2 bg-panel-raised hover:bg-line rounded-full"
             title="Fullscreen"
           >
-            <Maximize className="w-5 h-5 text-gray-800" />
+            <Maximize className="w-5 h-5 text-spark" />
           </button>
           <button
             onClick={onClose}
             className="p-2 bg-red-400 hover:bg-red-500 rounded-full"
             title="Close"
           >
-            <X className="w-5 h-5 text-white" />
+            <X className="w-5 h-5 text-spark" />
           </button>
         </div>
       </div>
@@ -95,7 +95,7 @@ const PDFViewer = ({
           {onPrev && (
             <button
               onClick={onPrev}
-              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-gray-800 text-sm flex items-center"
+              className="px-4 py-2 bg-panel-raised hover:bg-line rounded-lg text-spark text-sm flex items-center"
             >
               <ArrowLeft className="inline w-4 h-4 mr-1" /> Back
             </button>
@@ -104,10 +104,10 @@ const PDFViewer = ({
             <button
               onClick={onNext}
               disabled={!readyForNext}
-              className={`px-4 py-2 rounded-lg text-white text-sm transition ${
+              className={`px-4 py-2 rounded-lg text-spark text-sm transition ${
                 readyForNext
-                  ? 'bg-purple-600 hover:bg-purple-700'
-                  : 'bg-gray-400 cursor-not-allowed opacity-50'
+                  ? 'bg-ember-core hover:bg-ember-core-dim'
+                  : 'bg-steel-dim cursor-not-allowed opacity-50'
               }`}
               title={!readyForNext ? 'Scroll to the bottom of the PDF to proceed' : 'Next'}
             >

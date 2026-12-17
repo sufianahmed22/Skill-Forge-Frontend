@@ -15,6 +15,20 @@ export const loginUser = createAsyncThunk(
   }
 );
 
+// Refresh the logged-in user's own record from the backend (e.g. after a
+// Stripe redirect, to pick up newly purchased courses / subscription status).
+export const fetchCurrentUser = createAsyncThunk(
+  "auth/fetchCurrentUser",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await API.get("/users/me");
+      return res.data; // the user document
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message);
+    }
+  }
+);
+
 // Register user from backend
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
@@ -81,6 +95,12 @@ const authSlice = createSlice({
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      // Refresh current user
+      .addCase(fetchCurrentUser.fulfilled, (state, action) => {
+        state.currentUser = action.payload;
+        state.isAuthenticated = true;
+        localStorage.setItem("currentUser", JSON.stringify(action.payload));
       });
   },
 });

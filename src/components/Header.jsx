@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Search } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { logoutUser } from '../redux/slices/authSlice';
 
+const navLinks = [
+  { to: '/', label: 'Home' },
+  { to: '/courses', label: 'Courses' },
+  { to: '/pricing', label: 'Pricing' },
+  { to: '/about', label: 'About' },
+];
+
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -20,112 +28,180 @@ const Header = () => {
     navigate('/login');
   };
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const term = searchTerm.trim();
+    navigate(term ? `/courses?search=${encodeURIComponent(term)}` : '/courses');
+    setMenuOpen(false);
+  };
+
   return (
-    <header className="sticky top-0 z-50 bg-white text-gray-700 shadow-md border-b border-gray-200">
-      <div className="max-w-8xl mx-auto px-5 py-4 flex items-center justify-between">
-
-        {/* Left Section: Logo + Explore + Search */}
-        <div className="flex items-center space-x-10">
-          <Link to="/" className="text-2xl font-extrabold text-gray-900 tracking-tight">
-            SkillForge
+    <header className="sticky top-0 z-50 bg-ink/95 backdrop-blur border-b border-line">
+      <div className="max-w-7xl mx-auto px-5 py-4 flex items-center justify-between gap-6">
+        <div className="flex items-center gap-8 min-w-0">
+          <Link to="/" className="shrink-0 font-display text-xl font-semibold text-spark tracking-tight">
+            Skill<span className="text-ember-hot">Forge</span>
           </Link>
 
-          <Link
-            to="/explore"
-            className="text-sm font-medium text-gray-700 hover:text-gray-900 hidden md:inline-block transition"
-          >
-            Explore
-          </Link>
-
-          <div className="relative hidden md:block">
-            <input
-              type="text"
-              placeholder="Search courses..."
-              className="px-4 py-2 bg-gray-100 w-md rounded-md text-gray-800 placeholder-gray-500 text-sm border border-gray-300
-                         focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+            {navLinks.map((link) => (
+              <Link key={link.to} to={link.to} className="text-steel hover:text-spark transition-colors">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        {/* Right Section: Nav + Auth */}
-        <div className="hidden md:flex items-center space-x-4 text-sm font-medium">
-          <nav className="flex space-x-6">
-            <Link to="/" className="hover:text-gray-900 text-gray-700 transition">Home</Link>
-            <Link to="/courses" className="hover:text-gray-900 text-gray-700 transition">Courses</Link>
-          </nav>
+        <form onSubmit={handleSearch} className="relative hidden md:block flex-1 max-w-sm">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-dim" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search courses..."
+            className="w-full pl-9 pr-3 py-2 bg-panel border border-line rounded-lg text-sm text-spark placeholder-steel-dim
+                       focus:outline-none focus:border-ember-core transition-colors"
+          />
+        </form>
 
+        <div className="hidden md:flex items-center gap-3 text-sm font-medium shrink-0">
           {isLoggedIn ? (
-            <button
-              onClick={handleLogout}
-              className="px-4 py-1.5 border border-gray-400 rounded hover:bg-gray-100 hover:text-gray-900 transition"
-            >
-              Logout
-            </button>
+            <>
+              {currentUser?.role === 'student' && (
+                <Link
+                  to="/student"
+                  className="px-4 py-2 border border-line rounded-lg text-steel hover:text-spark hover:border-steel-dim transition-colors"
+                >
+                  Student Dashboard
+                </Link>
+              )}
+              {currentUser?.role === 'teacher' && (
+                <Link
+                  to="/teacher"
+                  className="px-4 py-2 border border-line rounded-lg text-steel hover:text-spark hover:border-steel-dim transition-colors"
+                >
+                  Teacher Dashboard
+                </Link>
+              )}
+              {currentUser?.role === 'superadmin' && (
+                <Link
+                  to="/admin"
+                  className="px-4 py-2 border border-line rounded-lg text-steel hover:text-spark hover:border-steel-dim transition-colors"
+                >
+                  Admin
+                </Link>
+              )}
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 border border-line rounded-lg text-steel hover:text-spark hover:border-steel-dim transition-colors"
+              >
+                Log out
+              </button>
+            </>
           ) : (
             <>
               <Link
                 to="/login"
-                className="px-4 py-1.5 border border-gray-400 rounded hover:bg-gray-100 hover:text-gray-900 transition"
+                className="px-4 py-2 border border-line rounded-lg text-steel hover:text-spark hover:border-steel-dim transition-colors"
               >
-                Login
+                Log in
               </Link>
               <Link
                 to="/signup"
-                className="px-4 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+                className="px-4 py-2 rounded-lg bg-ember-core text-spark hover:bg-ember-core-dim transition-colors"
               >
-                Signup
+                Sign up
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile Menu Toggle */}
         <button
-          className="md:hidden text-gray-700 focus:outline-none"
+          className="md:hidden text-steel"
           onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
         >
-          {menuOpen ? <X size={28} /> : <Menu size={28} />}
+          {menuOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-200 px-5 py-4 space-y-3 text-sm font-medium text-gray-700">
-          <Link to="/" onClick={() => setMenuOpen(false)} className="block hover:text-gray-900">Home</Link>
-          <Link to="/courses" onClick={() => setMenuOpen(false)} className="block hover:text-gray-900">Courses</Link>
-          <Link to="/explore" onClick={() => setMenuOpen(false)} className="block hover:text-gray-900">Explore</Link>
+        <div className="md:hidden border-t border-line px-5 py-5 space-y-4 text-sm font-medium">
+          <form onSubmit={handleSearch} className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-dim" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search courses..."
+              className="w-full pl-9 pr-3 py-2 bg-panel border border-line rounded-lg text-spark placeholder-steel-dim focus:outline-none focus:border-ember-core"
+            />
+          </form>
 
-          <input
-            type="text"
-            placeholder="Search..."
-            className="mt-2 w-full px-4 py-2 bg-gray-100 text-gray-800 placeholder-gray-500 text-sm rounded-md border border-gray-300
-                       focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={() => setMenuOpen(false)}
+              className="block text-steel hover:text-spark"
+            >
+              {link.label}
+            </Link>
+          ))}
 
           {isLoggedIn ? (
-            <button
-              onClick={() => { handleLogout(); setMenuOpen(false); }}
-              className="block mt-3 w-full px-4 py-2 border border-gray-400 rounded hover:bg-gray-100 transition text-left"
-            >
-              Logout
-            </button>
+            <div className="flex flex-col gap-3">
+              {currentUser?.role === 'student' && (
+                <Link
+                  to="/student"
+                  onClick={() => setMenuOpen(false)}
+                  className="px-4 py-2 border border-line rounded-lg text-steel text-center"
+                >
+                  Student Dashboard
+                </Link>
+              )}
+              {currentUser?.role === 'teacher' && (
+                <Link
+                  to="/teacher"
+                  onClick={() => setMenuOpen(false)}
+                  className="px-4 py-2 border border-line rounded-lg text-steel text-center"
+                >
+                  Teacher Dashboard
+                </Link>
+              )}
+              {currentUser?.role === 'superadmin' && (
+                <Link
+                  to="/admin"
+                  onClick={() => setMenuOpen(false)}
+                  className="px-4 py-2 border border-line rounded-lg text-steel text-center"
+                >
+                  Admin
+                </Link>
+              )}
+              <button
+                onClick={() => { handleLogout(); setMenuOpen(false); }}
+                className="block w-full text-left px-4 py-2 border border-line rounded-lg text-steel"
+              >
+                Log out
+              </button>
+            </div>
           ) : (
-            <>
+            <div className="flex flex-col gap-3 pt-2">
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="block mt-3 px-4 py-2 border border-gray-400 rounded hover:bg-gray-100 transition"
+                className="px-4 py-2 border border-line rounded-lg text-steel text-center"
               >
-                Login
+                Log in
               </Link>
               <Link
                 to="/signup"
                 onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2 bg-blue-600 rounded text-white hover:bg-blue-700 transition"
+                className="px-4 py-2 rounded-lg bg-ember-core text-spark text-center"
               >
-                Signup
+                Sign up
               </Link>
-            </>
+            </div>
           )}
         </div>
       )}

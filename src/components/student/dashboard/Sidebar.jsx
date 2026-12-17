@@ -32,7 +32,7 @@ const Sidebar = ({
   ];
 
   return (
-    <div className="w-80 bg-white border-r border-gray-300 h-screen sticky top-0 overflow-y-auto">
+    <div className="w-80 bg-panel border-r border-line h-screen sticky top-0 overflow-y-auto">
       <div className="p-6">
         {/* Course Selector */}
         <select
@@ -42,7 +42,7 @@ const Sidebar = ({
             setSelectedModuleIndex(0);
             setActiveView("Course");
           }}
-          className="w-full p-2 border border-gray-300 bg-white text-gray-800 rounded-md mb-4 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-2 border border-line bg-panel text-spark rounded-md mb-4 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ember-core"
         >
           {studentCourses.map((course, i) => (
             <option key={i} value={course.title}>
@@ -52,17 +52,17 @@ const Sidebar = ({
         </select>
 
         {/* Course Info */}
-        <p className="text-2xl font-semibold text-gray-800 mb-1">
+        <p className="text-2xl font-semibold text-spark mb-1">
           {currentCourse?.title}
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-steel">
           {currentCourse?.instructor?.name || currentCourse?.instructor}
         </p>
 
         {/* Course Modules */}
         <div className="mb-8 mt-6">
           <h2
-            className="text-sm font-semibold text-gray-700 mb-4 flex items-center cursor-pointer hover:text-purple-500"
+            className="text-sm font-semibold text-steel mb-4 flex items-center cursor-pointer hover:text-ember-hot"
             onClick={() => setActiveView("Course")}
           >
             <ChevronDown className="w-4 h-4 mr-2" />
@@ -72,22 +72,22 @@ const Sidebar = ({
             {currentCourse?.modules?.map((module, i) => (
               <div
                 key={i}
-                className="flex items-center space-x-3 cursor-pointer hover:text-purple-500"
+                className="flex items-center space-x-3 cursor-pointer hover:text-ember-hot"
                 onClick={() => {
                   setActiveView("Course");
                   setSelectedModuleIndex(i);
                 }}
               >
                 {module.completed ? (
-                  <CheckCircle className="w-5 h-5 text-green-500" />
+                  <CheckCircle className="w-5 h-5 text-green-400" />
                 ) : (
-                  <Circle className="w-5 h-5 text-gray-400" />
+                  <Circle className="w-5 h-5 text-steel-dim" />
                 )}
                 <span
                   className={`text-sm ${
                     activeView === "Course" && selectedModuleIndex === i
-                      ? "text-purple-500 font-medium"
-                      : "text-gray-700"
+                      ? "text-ember-hot font-medium"
+                      : "text-steel"
                   }`}
                 >
                   {module.title}
@@ -99,20 +99,23 @@ const Sidebar = ({
 
         {/* Navigation Links */}
         <div className="space-y-4">
-          {navItems.map(({ label, icon: Icon }, index) => (
-            <div
-              key={index}
-              className={`flex items-center space-x-3 cursor-pointer p-2 rounded-md transition-colors ${
-                activeView === label
-                  ? "text-purple-500 bg-purple-50"
-                  : "text-gray-700 hover:text-purple-500 hover:bg-purple-50"
-              }`}
-              onClick={() => setActiveView(label)}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="text-sm">{label}</span>
-            </div>
-          ))}
+          {navItems.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={index}
+                className={`flex items-center space-x-3 cursor-pointer p-2 rounded-md transition-colors ${
+                  activeView === item.label
+                    ? "text-ember-hot bg-ember-core/10"
+                    : "text-steel hover:text-ember-hot hover:bg-ember-core/10"
+                }`}
+                onClick={() => setActiveView(item.label)}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="text-sm">{item.label}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

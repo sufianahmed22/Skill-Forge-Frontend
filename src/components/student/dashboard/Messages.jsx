@@ -1,22 +1,18 @@
 import React from 'react';
+import { MessageSquare } from 'lucide-react';
 
+// There's no messaging backend yet (no API route, no model) — this used to
+// show two hardcoded fake messages as if they were real. Showing an honest
+// "not available yet" state instead of inventing a conversation.
 const Messages = () => {
-  const messages = [
-    { from: 'Instructor', text: 'Welcome to the course!' },
-    { from: 'Student Support', text: 'Your issue has been resolved.' }
-  ];
-
   return (
-    <div className="p-6 bg-white rounded-xl shadow space-y-6">
-      <h2 className="text-xl font-bold mb-4 text-purple-600">Messages</h2>
-      {messages.map((msg, i) => (
-        <div key={i} className="p-4 rounded-lg border border-gray-200 bg-gray-50 shadow-sm">
-          <p>
-            <span className="text-green-600 font-medium">{msg.from}:</span> 
-            <span className="text-gray-700 ml-1">{msg.text}</span>
-          </p>
-        </div>
-      ))}
+    <div className="p-6 bg-panel rounded-xl shadow text-center">
+      <MessageSquare className="w-8 h-8 text-steel-dim mx-auto mb-3" />
+      <h2 className="text-xl font-bold mb-2 text-spark">Messages</h2>
+      <p className="text-steel-dim text-sm">
+        Direct messaging isn't available yet. In the meantime, use Discussion
+        Forums to ask questions and get help from the community.
+      </p>
     </div>
   );
 };

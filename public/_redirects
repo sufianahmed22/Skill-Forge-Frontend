@@ -1,0 +1,9 @@
+# SPA fallback for Netlify: client-side routing (react-router) means every
+# route other than "/" is handled in JS, not by a real file on disk.
+# Without this, a direct visit or a page refresh on any route (e.g.
+# /courses, /about, a shared link, or a search engine crawling a sitemap
+# URL) 404s, since Netlify only serves actual files by default. Netlify
+# serves a real static file (robots.txt, sitemap.xml, hashed assets) ahead
+# of this rule automatically, so this only catches paths with no matching
+# file.
+/*  /index.html  200

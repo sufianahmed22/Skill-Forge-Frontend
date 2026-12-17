@@ -74,16 +74,16 @@ const FinalProject = ({ currentCourse, onBack }) => {
   };
 
   return (
-    <div className="bg-white text-gray-900 p-8 border border-gray-200 rounded-2xl shadow-lg space-y-8 max-w-3xl mx-auto">
+    <div className="bg-panel text-spark p-8 border border-line rounded-2xl shadow-lg space-y-8 max-w-3xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold text-purple-600 flex items-center gap-3">
-          <ClipboardList className="w-7 h-7 text-purple-600" />
+        <h2 className="text-3xl font-bold text-ember-hot flex items-center gap-3">
+          <ClipboardList className="w-7 h-7 text-ember-hot" />
           {projectData?.title || "Final Project"}
         </h2>
         <button
           onClick={onBack}
-          className="text-purple-600 hover:text-purple-800 flex items-center gap-1 transition"
+          className="text-ember-hot hover:text-spark flex items-center gap-1 transition"
         >
           <ArrowLeftCircle className="w-5 h-5" />
           <span className="text-sm">Back</span>
@@ -92,11 +92,11 @@ const FinalProject = ({ currentCourse, onBack }) => {
 
       {/* Description */}
       <div className="space-y-2">
-        <h3 className="text-lg font-semibold text-purple-600 flex items-center gap-2">
+        <h3 className="text-lg font-semibold text-ember-hot flex items-center gap-2">
           <BookOpenCheck className="w-5 h-5" />
           Description
         </h3>
-        <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+        <p className="text-steel leading-relaxed whitespace-pre-line">
           {projectData?.description}
         </p>
       </div>
@@ -104,11 +104,11 @@ const FinalProject = ({ currentCourse, onBack }) => {
       {/* Deliverables */}
       {projectData?.deliverables?.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-purple-600 flex items-center gap-2">
+          <h3 className="text-lg font-semibold text-ember-hot flex items-center gap-2">
             <ListChecks className="w-5 h-5" />
             Deliverables
           </h3>
-          <ul className="list-disc list-inside text-gray-600 text-sm space-y-1">
+          <ul className="list-disc list-inside text-steel text-sm space-y-1">
             {projectData.deliverables.map((item, idx) => (
               <li key={idx}>{item}</li>
             ))}
@@ -119,11 +119,11 @@ const FinalProject = ({ currentCourse, onBack }) => {
       {/* Evaluation Criteria */}
       {projectData?.evaluationCriteria?.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-purple-600 flex items-center gap-2">
+          <h3 className="text-lg font-semibold text-ember-hot flex items-center gap-2">
             <CheckCircle className="w-5 h-5" />
             Evaluation Criteria
           </h3>
-          <ul className="list-disc list-inside text-gray-600 text-sm space-y-1">
+          <ul className="list-disc list-inside text-steel text-sm space-y-1">
             {projectData.evaluationCriteria.map((item, idx) => (
               <li key={idx}>{item}</li>
             ))}
@@ -138,19 +138,19 @@ const FinalProject = ({ currentCourse, onBack }) => {
           placeholder="GitHub Repository Link"
           value={githubLink}
           onChange={(e) => setGithubLink(e.target.value)}
-          className="w-full p-3 rounded-lg bg-gray-50 border border-gray-300 text-gray-900 focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 rounded-lg bg-panel-raised border border-line text-spark focus:ring-2 focus:ring-ember-core"
         />
         <textarea
           placeholder="Optional description / notes"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full p-3 rounded-lg bg-gray-50 border border-gray-300 text-gray-900 focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 rounded-lg bg-panel-raised border border-line text-spark focus:ring-2 focus:ring-ember-core"
           rows={4}
         />
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+          className="flex items-center gap-2 px-6 py-3 bg-ember-core hover:bg-ember-core-dim text-spark rounded-lg transition-colors"
         >
           <UploadCloud className="w-5 h-5" />
           {hasSubmitted
@@ -159,9 +159,9 @@ const FinalProject = ({ currentCourse, onBack }) => {
             ? "Submitting..."
             : "Submit Project"}
         </button>
-        {message && <p className="text-green-600">{message}</p>}
+        {message && <p className="text-green-400">{message}</p>}
         {lastSubmittedAt && (
-          <p className="text-gray-500 text-sm">
+          <p className="text-steel-dim text-sm">
             Last submitted: {new Date(lastSubmittedAt).toLocaleString()}
           </p>
         )}

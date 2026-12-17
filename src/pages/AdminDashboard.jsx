@@ -1,49 +1,46 @@
 import React, { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { fetchCourses } from "../redux/slices/coursesSlice";
 
 import Sidebar from "../components/admin/Sidebar";
+import DashboardOverview from "../components/admin/DashboardOverview";
+import CoursesAdmin from "../components/admin/CoursesAdmin";
 import Earnings from "../components/admin/Earnings";
-import Instructors from "../components/admin/Instructors";
 import CourseStats from "../components/admin/CourseStats";
-import EditCourse from "../components/admin/EditCourse";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import FinalProjectsAdmin from "../components/admin/FinalProjectsAdmin";
+import UserActivity from "../components/admin/UserActivity";
+import Developers from "../components/admin/Developers";
+import Seo from "../components/Seo";
 
+// Superadmin's dashboard: platform oversight (stats, traffic, users,
+// earnings) and course takedown power — no course content editing lives
+// here anymore. Editing a course, its quizzes, or its final project is
+// exclusively the owning teacher's job (see pages/TeacherDashboard.jsx).
 const AdminDashboard = () => {
   const dispatch = useDispatch();
-  const courses = useSelector((state) => state.courses.allCourses || []);
-  const [activeView, setActiveView] = useState("editCourse"); // default view
-  const [selectedCourseId, setSelectedCourseId] = useState(null);
+  const [activeView, setActiveView] = useState("dashboard"); // default view
 
-  // Fetch courses on mount
+  // Earnings reads state.courses.courses directly, so it still needs this
+  // dispatched here even though this dashboard no longer edits courses.
   useEffect(() => {
     dispatch(fetchCourses());
   }, [dispatch]);
 
-  // Set first course as default selected
-  useEffect(() => {
-    if (courses.length && !selectedCourseId) {
-      setSelectedCourseId(courses[0]._id);
-    }
-  }, [courses, selectedCourseId]);
-
   return (
     <>
+      <Seo title="Admin Dashboard" path="/admin" noIndex />
       <Header />
       <div className="flex">
         <Sidebar activeView={activeView} setActiveView={setActiveView} />
 
-        <main className="flex-1 p-6 bg-white min-h-screen text-black">
-          {activeView === "editCourse" && <EditCourse />}
+        <main className="flex-1 p-6 bg-ink min-h-screen text-spark">
+          {activeView === "dashboard" && <DashboardOverview />}
+          {activeView === "courses" && <CoursesAdmin />}
           {activeView === "earnings" && <Earnings />}
-          {activeView === "userActivity" && (
-            <div>User Activity Coming Soon</div>
-          )}
+          {activeView === "userActivity" && <UserActivity />}
           {activeView === "stats" && <CourseStats />}
-          {activeView === "instructors" && <Instructors />}
-          {activeView === "finalProjects" && <FinalProjectsAdmin />}
+          {activeView === "developers" && <Developers />}
         </main>
       </div>
       <Footer />

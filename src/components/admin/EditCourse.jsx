@@ -1,5 +1,5 @@
 import React from "react"; // Ensure React is imported early for hooks
-import { useState, useEffect, useMemo } from "react"; // Added useMemo if needed, but using const for default
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedCourse, saveCourse } from "../../redux/slices/coursesSlice";
 import { ToastContainer, toast } from "react-toastify";
@@ -12,6 +12,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import API from "../../api";
+import { uploadMediaFile } from "../../utils/uploadMedia";
 
 // ✅ FIX: Define ALL sub-components FIRST (before main EditCourse) to avoid TDZ
 // Reusable component for simple arrays like learning points, deliverables
@@ -36,21 +37,21 @@ const EditableArray = ({ title, items = [], onChange, fields = ["value"] }) => {
   };
 
   return (
-    <div className="space-y-2 bg-gradient-to-br from-white via-gray-50 to-white border border-purple-300 rounded-3xl p-4 shadow-lg hover:shadow-xl transition">
-      <h4 className="font-semibold text-gray-800">{title}</h4>
+    <div className="space-y-2 bg-gradient-to-br from-panel-raised to-panel border border-ember-core/40 rounded-3xl p-4 shadow-lg hover:shadow-xl transition">
+      <h4 className="font-semibold text-spark">{title}</h4>
       {items.map((item, i) => (
         <div key={i} className="flex gap-2 items-center">
           {fields.map((f, idx) => (
             <input
               key={idx}
-              className="flex-1 p-2 rounded-lg bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+              className="flex-1 p-2 rounded-lg bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
               placeholder={f}
               value={fields.length === 1 ? item : item[f]}
               onChange={(e) => handleItemChange(i, f, e.target.value)}
             />
           ))}
           <button
-            className="text-red-500 p-2 hover:bg-red-100 rounded transition"
+            className="text-red-400 p-2 hover:bg-red-500/15 rounded transition"
             onClick={() => handleDelete(i)}
           >
             <Trash2 />
@@ -58,7 +59,7 @@ const EditableArray = ({ title, items = [], onChange, fields = ["value"] }) => {
         </div>
       ))}
       <button
-        className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-white"
+        className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-spark"
         onClick={handleAdd}
       >
         <Plus /> Add
@@ -136,11 +137,11 @@ const LabEditor = ({ labs = [], onChange }) => {
     setExpandedLabs((prev) => ({ ...prev, [index]: !prev[index] }));
 
   return (
-    <div className="space-y-4 border-2 border-purple-300 p-4 rounded-2xl">
-      <h4 className="font-semibold flex justify-between items-center text-gray-800">
+    <div className="space-y-4 border-2 border-ember-core/40 p-4 rounded-2xl">
+      <h4 className="font-semibold flex justify-between items-center text-spark">
         Labs
         <button
-          className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-white"
+          className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-spark"
           onClick={handleAddLab}
         >
           <Plus size={16} /> Add Lab
@@ -149,13 +150,13 @@ const LabEditor = ({ labs = [], onChange }) => {
       {labs.map((lab, labIndex) => (
         <div
           key={labIndex}
-          className="border p-4 rounded-lg space-y-3 bg-gray-50"
+          className="border p-4 rounded-lg space-y-3 bg-panel-raised"
         >
           <div
             className="flex justify-between items-center cursor-pointer"
             onClick={() => toggleLab(labIndex)}
           >
-            <h5 className="font-semibold text-gray-800">
+            <h5 className="font-semibold text-spark">
               Lab {labIndex + 1}: {lab.title || "Untitled"}
             </h5>
             {expandedLabs[labIndex] ? <ChevronUp /> : <ChevronDown />}
@@ -163,7 +164,7 @@ const LabEditor = ({ labs = [], onChange }) => {
           {expandedLabs[labIndex] && (
             <>
               <input
-                className="w-full p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                className="w-full p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                 placeholder="Lab Title"
                 value={lab.title || ""}
                 onChange={(e) =>
@@ -171,7 +172,7 @@ const LabEditor = ({ labs = [], onChange }) => {
                 }
               />
               <input
-                className="w-full p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                className="w-full p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                 placeholder="Short Description"
                 value={lab.shortDescription || ""}
                 onChange={(e) =>
@@ -179,7 +180,7 @@ const LabEditor = ({ labs = [], onChange }) => {
                 }
               />
               <textarea
-                className="w-full p-3 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                className="w-full p-3 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                 placeholder="Long Description"
                 value={lab.longDescription || ""}
                 onChange={(e) =>
@@ -203,11 +204,11 @@ const LabEditor = ({ labs = [], onChange }) => {
               />
               {/* Resources */}
               <div className="space-y-2">
-                <h6 className="font-semibold text-gray-800">Resources</h6>
+                <h6 className="font-semibold text-spark">Resources</h6>
                 {(lab.resources || []).map((res, resIndex) => (
                   <div key={resIndex} className="flex gap-2">
                     <input
-                      className="flex-1 p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                      className="flex-1 p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                       placeholder="Label"
                       value={res.label || ""}
                       onChange={(e) =>
@@ -220,7 +221,7 @@ const LabEditor = ({ labs = [], onChange }) => {
                       }
                     />
                     <input
-                      className="flex-1 p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                      className="flex-1 p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                       placeholder="URL"
                       value={res.url || ""}
                       onChange={(e) =>
@@ -233,7 +234,7 @@ const LabEditor = ({ labs = [], onChange }) => {
                       }
                     />
                     <button
-                      className="text-red-500 p-2 hover:bg-red-100 rounded"
+                      className="text-red-400 p-2 hover:bg-red-500/15 rounded"
                       onClick={() => handleDeleteResource(labIndex, resIndex)}
                     >
                       <Trash2 size={16} />
@@ -241,14 +242,14 @@ const LabEditor = ({ labs = [], onChange }) => {
                   </div>
                 ))}
                 <button
-                  className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-white text-sm"
+                  className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-spark text-sm"
                   onClick={() => handleAddResource(labIndex)}
                 >
                   <Plus size={16} /> Add Resource
                 </button>
               </div>
               <button
-                className="text-red-500 p-2 hover:bg-red-100 rounded transition"
+                className="text-red-400 p-2 hover:bg-red-500/15 rounded transition"
                 onClick={() => handleDeleteLab(labIndex)}
               >
                 Delete Lab
@@ -315,10 +316,10 @@ const QuizEditor = ({ quiz = { title: "", questions: [] }, onChange }) => {
     setExpandedQuestions((prev) => ({ ...prev, [qIndex]: !prev[qIndex] }));
 
   return (
-    <div className="space-y-2 border-2 border-purple-300 p-4 rounded-2xl">
-      <h4 className="font-semibold text-gray-800">Quiz</h4>
+    <div className="space-y-2 border-2 border-ember-core/40 p-4 rounded-2xl">
+      <h4 className="font-semibold text-spark">Quiz</h4>
       <input
-        className="w-full p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+        className="w-full p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
         placeholder="Quiz Title"
         value={quiz.title || ""}
         onChange={(e) => handleQuizChange("title", e.target.value)}
@@ -326,13 +327,13 @@ const QuizEditor = ({ quiz = { title: "", questions: [] }, onChange }) => {
       {quiz.questions?.map((q, qIndex) => (
         <div
           key={qIndex}
-          className="border p-3 rounded-lg space-y-2 bg-gray-50"
+          className="border p-3 rounded-lg space-y-2 bg-panel-raised"
         >
           <div
             className="flex justify-between items-center cursor-pointer"
             onClick={() => toggleQuestion(qIndex)}
           >
-            <h5 className="font-semibold text-gray-800">
+            <h5 className="font-semibold text-spark">
               Question {qIndex + 1}: {q.question || "Untitled"}
             </h5>
             {expandedQuestions[qIndex] ? <ChevronUp /> : <ChevronDown />}
@@ -340,7 +341,7 @@ const QuizEditor = ({ quiz = { title: "", questions: [] }, onChange }) => {
           {expandedQuestions[qIndex] && (
             <>
               <input
-                className="w-full p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                className="w-full p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                 placeholder="Question Text"
                 value={q.question || ""}
                 onChange={(e) =>
@@ -348,7 +349,7 @@ const QuizEditor = ({ quiz = { title: "", questions: [] }, onChange }) => {
                 }
               />
               <input
-                className="w-full p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                className="w-full p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                 placeholder="Correct Answer"
                 value={q.answer || ""}
                 onChange={(e) =>
@@ -356,18 +357,18 @@ const QuizEditor = ({ quiz = { title: "", questions: [] }, onChange }) => {
                 }
               />
               <div className="space-y-1">
-                <h6 className="font-semibold text-gray-800">Options:</h6>
+                <h6 className="font-semibold text-spark">Options:</h6>
                 {q.options?.map((opt, oIndex) => (
                   <div key={oIndex} className="flex gap-2 items-center">
                     <input
-                      className="flex-1 p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                      className="flex-1 p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
                       value={opt || ""}
                       onChange={(e) =>
                         handleOptionChange(qIndex, oIndex, e.target.value)
                       }
                     />
                     <button
-                      className="text-red-500 p-2 hover:bg-red-100 rounded transition"
+                      className="text-red-400 p-2 hover:bg-red-500/15 rounded transition"
                       onClick={() => handleDeleteOption(qIndex, oIndex)}
                     >
                       <Trash2 size={16} />
@@ -375,14 +376,14 @@ const QuizEditor = ({ quiz = { title: "", questions: [] }, onChange }) => {
                   </div>
                 ))}
                 <button
-                  className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-white text-sm"
+                  className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-spark text-sm"
                   onClick={() => handleAddOption(qIndex)}
                 >
                   <Plus size={16} /> Add Option
                 </button>
               </div>
               <button
-                className="flex items-center gap-2 bg-red-500 px-4 py-2 rounded hover:bg-red-600 transition text-white text-sm"
+                className="flex items-center gap-2 bg-red-500 px-4 py-2 rounded hover:bg-red-600 transition text-spark text-sm"
                 onClick={() => handleDeleteQuestion(qIndex)}
               >
                 Delete Question
@@ -392,7 +393,7 @@ const QuizEditor = ({ quiz = { title: "", questions: [] }, onChange }) => {
         </div>
       ))}
       <button
-        className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-white"
+        className="flex items-center gap-2 bg-green-500 px-4 py-2 rounded hover:bg-green-600 transition text-spark"
         onClick={handleAddQuestion}
       >
         <Plus size={16} /> Add Question
@@ -428,24 +429,24 @@ const FinalProjectEditor = ({
   const toggleExpanded = () => setExpanded(!expanded);
 
   return (
-    <div className="space-y-4 border-2 border-purple-300 p-4 rounded-2xl bg-gray-50">
+    <div className="space-y-4 border-2 border-ember-core/40 p-4 rounded-2xl bg-panel-raised">
       <div
         className="flex justify-between items-center cursor-pointer"
         onClick={toggleExpanded}
       >
-        <h4 className="text-xl font-semibold text-gray-800">Final Project</h4>
+        <h4 className="text-xl font-semibold text-spark">Final Project</h4>
         {expanded ? <ChevronUp /> : <ChevronDown />}
       </div>
       {expanded && (
         <>
           <input
-            className="w-full p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+            className="w-full p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
             placeholder="Final Project Title"
             value={finalProject.title || ""}
             onChange={(e) => handleChange("title", e.target.value)}
           />
           <textarea
-            className="w-full p-3 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+            className="w-full p-3 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
             placeholder="Project Description"
             value={finalProject.description || ""}
             onChange={(e) => handleChange("description", e.target.value)}
@@ -487,10 +488,10 @@ const FileUploader = ({
 
   return (
     <div className="space-y-2">
-      <h4 className="font-semibold flex justify-between items-center text-gray-800">
+      <h4 className="font-semibold flex justify-between items-center text-spark">
         {type.charAt(0).toUpperCase() + type.slice(1)}
         <button
-          className="flex items-center gap-1 bg-blue-500 px-3 py-1 rounded hover:bg-blue-600 transition text-white"
+          className="flex items-center gap-1 bg-blue-500 px-3 py-1 rounded hover:bg-blue-600 transition text-spark"
           onClick={() => fileInputRef.current.click()}
         >
           <UploadCloud size={18} /> Upload
@@ -508,7 +509,7 @@ const FileUploader = ({
       />
 
       {uploadProgress[`${moduleIndex}-${type}`] > 0 && (
-        <div className="w-full bg-gray-300 rounded h-2">
+        <div className="w-full bg-line rounded h-2">
           <div
             className="bg-green-500 h-2 rounded"
             style={{ width: `${uploadProgress[`${moduleIndex}-${type}`]}%` }}
@@ -520,17 +521,17 @@ const FileUploader = ({
         <div key={i} className="flex gap-2 items-center">
           {/* Editable label */}
           <input
-            className="flex-1 p-2 rounded bg-gray-100 text-gray-900 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+            className="flex-1 p-2 rounded bg-panel-raised text-spark focus:ring-2 focus:ring-ember-core border border-line"
             placeholder="File Name"
             value={f.label || ""}
             onChange={(e) => handleLabelChange(i, e.target.value)}
           />
 
           {/* Original file path / URL */}
-          <span className="text-gray-500 truncate max-w-xs">{f.src}</span>
+          <span className="text-steel-dim truncate max-w-xs">{f.src}</span>
 
           <button
-            className="text-red-500 p-1 hover:bg-red-100 rounded transition"
+            className="text-red-400 p-1 hover:bg-red-500/15 rounded transition"
             onClick={() => {
               const newFiles = [...files];
               newFiles.splice(i, 1);
@@ -546,6 +547,24 @@ const FileUploader = ({
 };
 
 // ✅ NOW: Main EditCourse component (uses the above without TDZ)
+// Default course data for a brand-new course.
+// Defined at module scope (not inside the component) so it is a stable
+// reference across renders — otherwise it would need to be listed as a
+// dependency of the sync effect below, and a fresh object every render
+// would re-trigger that effect in a loop.
+const DEFAULT_COURSE_DATA = {
+  title: "",
+  longDescription: "",
+  image: "",
+  instructor: { name: "" },
+  originalPrice: 0,
+  finalPrice: 0,
+  certificate: false,
+  learn: [],
+  modules: [],
+  finalProject: null,
+};
+
 const EditCourse = () => {
   const dispatch = useDispatch();
   const courses = useSelector((state) => state.courses.courses);
@@ -554,32 +573,16 @@ const EditCourse = () => {
   );
   const [courseData, setCourseData] = useState(null);
   const [openModules, setOpenModules] = useState({});
-  const [openQuizzes, setOpenQuizzes] = useState({});
   const [uploadProgress, setUploadProgress] = useState({}); // track progress per module/file
-
-  // Default course data for new course
-  const defaultCourseData = {
-    title: "",
-    longDescription: "",
-    image: "",
-    instructor: { name: "" },
-    originalPrice: 0,
-    finalPrice: 0,
-    certificate: false,
-    learn: [],
-    modules: [],
-    finalProject: null,
-  };
 
   // Sync local courseData with Redux on change
   useEffect(() => {
     if (selectedCourseKey === "new") {
-      setCourseData(defaultCourseData);
+      setCourseData(DEFAULT_COURSE_DATA);
     } else {
       setCourseData(courses[selectedCourseKey] || null);
     }
     setOpenModules({});
-    setOpenQuizzes({});
   }, [selectedCourseKey, courses]);
 
   // Fetch Final Project Details
@@ -608,7 +611,7 @@ const EditCourse = () => {
   }, [selectedCourseKey]);
 
   if (!courseData)
-    return <p className="text-gray-900 text-center mt-8">Loading...</p>;
+    return <p className="text-spark text-center mt-8">Loading...</p>;
 
   // Basic change handlers
   const handleChange = (key, value) =>
@@ -633,8 +636,6 @@ const EditCourse = () => {
 
   const toggleModule = (index) =>
     setOpenModules({ ...openModules, [index]: !openModules[index] });
-  const toggleQuiz = (index) =>
-    setOpenQuizzes({ ...openQuizzes, [index]: !openQuizzes[index] });
 
   // Save to backend
   const handleSaveAll = async () => {
@@ -691,40 +692,61 @@ const EditCourse = () => {
     }
   };
 
-  // File upload handler
+  // File upload handler.
+  // PDFs still go through the backend as a regular multipart upload.
+  // Videos (and any module image) upload straight from the browser to
+  // Supabase Storage first, then we just tell the backend the resulting
+  // URL to save — this avoids proxying large video files through the
+  // backend's serverless function.
   const handleFileUpload = async (file, type, moduleIndex) => {
     if (!file) return;
     if (selectedCourseKey === "new") {
       toast.info("Please save the course first to upload files.");
       return;
     }
-    const formData = new FormData();
-    formData.append("file", file);
+
+    const progressKey = `${moduleIndex}-${type}`;
 
     try {
-      const res = await API.post(
-        `/courses/upload/${selectedCourseKey}/${moduleIndex}/${type}`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-          onUploadProgress: (progressEvent) => {
-            const percent = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            setUploadProgress((prev) => ({
-              ...prev,
-              [`${moduleIndex}-${type}`]: percent,
-            }));
-          },
-        }
-      );
+      let res;
+
+      if (type === "pdf") {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        res = await API.post(
+          `/courses/upload/${selectedCourseKey}/${moduleIndex}/${type}`,
+          formData,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+            onUploadProgress: (progressEvent) => {
+              const percent = Math.round(
+                (progressEvent.loaded * 100) / progressEvent.total
+              );
+              setUploadProgress((prev) => ({ ...prev, [progressKey]: percent }));
+            },
+          }
+        );
+      } else {
+        // video or image
+        const folder = type === "video" ? "videos" : "images";
+        const publicUrl = await uploadMediaFile(file, folder, (percent) => {
+          setUploadProgress((prev) => ({ ...prev, [progressKey]: percent }));
+        });
+
+        res = await API.post(
+          `/courses/upload/${selectedCourseKey}/${moduleIndex}/${type}`,
+          { url: publicUrl, label: file.name }
+        );
+      }
 
       toast.success(`${type.toUpperCase()} uploaded successfully!`);
       setCourseData(res.data);
-      setUploadProgress((prev) => ({ ...prev, [`${moduleIndex}-${type}`]: 0 }));
+      setUploadProgress((prev) => ({ ...prev, [progressKey]: 0 }));
     } catch (err) {
+      console.error(err);
       toast.error(`Failed to upload ${type}`);
-      setUploadProgress((prev) => ({ ...prev, [`${moduleIndex}-${type}`]: 0 }));
+      setUploadProgress((prev) => ({ ...prev, [progressKey]: 0 }));
     }
   };
 
@@ -733,33 +755,31 @@ const EditCourse = () => {
     setCourseData({ ...courseData, finalProject: newFinalProject });
   };
 
-  // Course image upload handler
+  // Course image upload handler — uploads straight to Supabase Storage,
+  // then saves just the resulting URL on the course.
   const handleImageUpload = async (file) => {
     if (!file) return;
     if (selectedCourseKey === "new") {
       toast.info("Please save the course first to upload image.");
       return;
     }
-    const formData = new FormData();
-    formData.append("file", file);
 
     try {
-      const res = await API.post(
-        `/courses/upload/${selectedCourseKey}/0/image`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
-      );
+      const publicUrl = await uploadMediaFile(file, "images");
+      const res = await API.post(`/courses/upload/${selectedCourseKey}/0/image`, {
+        url: publicUrl,
+        label: file.name,
+      });
       toast.success("Image uploaded successfully!");
       setCourseData(res.data); // updated course with new image
     } catch (err) {
+      console.error(err);
       toast.error("Failed to upload image");
     }
   };
 
   return (
-    <div className="p-6 text-gray-900 space-y-6 bg-white">
+    <div className="p-6 text-spark space-y-6 bg-panel">
       <ToastContainer />
 
       {/* Course Selector */}
@@ -776,36 +796,43 @@ const EditCourse = () => {
           }}
           className="
             p-3 pl-4 pr-8 rounded-xl
-            bg-gradient-to-r from-purple-400 via-purple-300 to-purple-200
-            text-gray-900 font-semibold text-lg
+            bg-gradient-to-r from-ember-core to-ember-hot
+            text-spark font-semibold text-lg
             shadow-md hover:shadow-lg
-            focus:outline-none focus:ring-4 focus:ring-purple-200
+            focus:outline-none focus:ring-4 focus:ring-ember-core/40
             transition-all duration-300
             cursor-pointer
             appearance-none
           "
         >
-          <option value="new" className="bg-gray-100 text-gray-900">
+          <option value="new" className="bg-panel-raised text-spark">
             + Add New Course
           </option>
           {Object.keys(courses).map((key) => (
-            <option key={key} value={key} className="bg-gray-100 text-gray-900">
+            <option key={key} value={key} className="bg-panel-raised text-spark">
               {courses[key].title}
             </option>
           ))}
         </select>
       </div>
 
-      <h1 className="text-3xl font-bold text-center mb-6 text-gray-900">
+      <h1 className="text-3xl font-bold text-center mb-6 text-spark">
         Edit Course: {courseData.title || "New Course"}
       </h1>
 
+      {courseData.status === "removed" && (
+        <div className="bg-red-500/10 border border-red-500/40 rounded-2xl p-4 text-center text-red-300">
+          This course was removed{courseData.removedReason ? `: "${courseData.removedReason}"` : ""}.
+          It no longer appears in the public catalog or checkout.
+        </div>
+      )}
+
       {/* Course Info */}
-      <div className="bg-gradient-to-br from-white via-gray-50 to-white border border-purple-300 rounded-3xl p-6 shadow-lg hover:shadow-xl transition space-y-4">
+      <div className="bg-gradient-to-br from-panel-raised to-panel border border-ember-core/40 rounded-3xl p-6 shadow-lg hover:shadow-xl transition space-y-4">
         {["title", "longDescription"].map((field) => (
           <input
             key={field}
-            className="w-full p-3 rounded-lg bg-gray-100 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+            className="w-full p-3 rounded-lg bg-panel-raised text-spark placeholder-steel-dim focus:ring-2 focus:ring-ember-core border border-line"
             placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
             value={courseData[field] || ""}
             onChange={(e) => handleChange(field, e.target.value)}
@@ -814,17 +841,17 @@ const EditCourse = () => {
 
         {/* Image upload */}
         <div className="flex flex-col gap-2">
-          <label className="text-gray-700">Course Image</label>
+          <label className="text-steel">Course Image</label>
           <div className="flex items-center gap-2">
             <input
               type="text"
-              className="flex-1 p-3 rounded-lg bg-gray-100 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+              className="flex-1 p-3 rounded-lg bg-panel-raised text-spark placeholder-steel-dim focus:ring-2 focus:ring-ember-core border border-line"
               placeholder="Image URL"
               value={courseData.image || ""}
               onChange={(e) => handleChange("image", e.target.value)}
             />
             <button
-              className="flex items-center gap-1 bg-blue-500 px-3 py-1 rounded hover:bg-blue-600 transition text-white"
+              className="flex items-center gap-1 bg-blue-500 px-3 py-1 rounded hover:bg-blue-600 transition text-spark"
               onClick={() =>
                 document.getElementById("courseImageUpload").click()
               }
@@ -842,14 +869,16 @@ const EditCourse = () => {
             <img
               src={courseData.image}
               alt="Course"
-              className="mt-2 w-40 h-28 object-cover rounded-lg border border-purple-300"
+              loading="lazy"
+              decoding="async"
+              className="mt-2 w-40 h-28 object-cover rounded-lg border border-ember-core/40"
             />
           )}
         </div>
 
-        <label className="text-gray-700">Instructor Name</label>
+        <label className="text-steel">Instructor Name</label>
         <input
-          className="w-full p-3 rounded-lg bg-gray-100 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+          className="w-full p-3 rounded-lg bg-panel-raised text-spark placeholder-steel-dim focus:ring-2 focus:ring-ember-core border border-line"
           placeholder="Instructor Name"
           value={courseData.instructor?.name || ""}
           onChange={(e) =>
@@ -861,10 +890,10 @@ const EditCourse = () => {
         />
 
         <div className="flex gap-4 flex-wrap flex-col">
-          <label className="text-gray-700">Original Price</label>
+          <label className="text-steel">Original Price</label>
           <input
             type="number"
-            className="p-3 rounded-lg bg-gray-100 text-gray-900 placeholder-gray-500 w-1/2 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+            className="p-3 rounded-lg bg-panel-raised text-spark placeholder-steel-dim w-1/2 focus:ring-2 focus:ring-ember-core border border-line"
             placeholder="Original Price"
             value={courseData.originalPrice || 0}
             onChange={(e) =>
@@ -872,10 +901,10 @@ const EditCourse = () => {
             }
           />
 
-          <label className="text-gray-700">Final Price</label>
+          <label className="text-steel">Final Price</label>
           <input
             type="number"
-            className="p-3 rounded-lg bg-gray-100 text-gray-900 placeholder-gray-500 w-1/2 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+            className="p-3 rounded-lg bg-panel-raised text-spark placeholder-steel-dim w-1/2 focus:ring-2 focus:ring-ember-core border border-line"
             placeholder="Final Price"
             value={courseData.finalPrice || 0}
             onChange={(e) =>
@@ -884,7 +913,7 @@ const EditCourse = () => {
           />
         </div>
 
-        <label className="flex items-center gap-2 mt-2 text-gray-700">
+        <label className="flex items-center gap-2 mt-2 text-steel">
           <input
             type="checkbox"
             checked={courseData.certificate || false}
@@ -903,31 +932,31 @@ const EditCourse = () => {
 
       {/* Modules */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold text-center text-gray-900">Modules</h2>
+        <h2 className="text-2xl font-semibold text-center text-spark">Modules</h2>
         {courseData.modules?.map((module, mIndex) => (
           <div
             key={mIndex}
-            className="bg-gradient-to-br from-white via-gray-50 to-white border border-purple-300 rounded-3xl shadow-lg hover:shadow-xl transition"
+            className="bg-gradient-to-br from-panel-raised to-panel border border-ember-core/40 rounded-3xl shadow-lg hover:shadow-xl transition"
           >
             <div
               className="flex justify-between items-center p-4 cursor-pointer"
               onClick={() => toggleModule(mIndex)}
             >
-              <h3 className="text-xl font-bold text-gray-900">
+              <h3 className="text-xl font-bold text-spark">
                 Module {mIndex + 1}: {module.title || "Untitled"}
               </h3>
               {openModules[mIndex] ? (
-                <ChevronUp className="text-purple-500" />
+                <ChevronUp className="text-ember-hot" />
               ) : (
-                <ChevronDown className="text-purple-500" />
+                <ChevronDown className="text-ember-hot" />
               )}
             </div>
 
             {openModules[mIndex] && (
-              <div className="p-6 space-y-4 border-t border-purple-300">
+              <div className="p-6 space-y-4 border-t border-ember-core/40">
                 {/* Module Title & Description */}
                 <input
-                  className="w-full p-3 rounded-lg bg-gray-100 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                  className="w-full p-3 rounded-lg bg-panel-raised text-spark placeholder-steel-dim focus:ring-2 focus:ring-ember-core border border-line"
                   placeholder="Module Title"
                   value={module.title}
                   onChange={(e) =>
@@ -940,7 +969,7 @@ const EditCourse = () => {
                   }
                 />
                 <textarea
-                  className="w-full p-3 rounded-lg bg-gray-100 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-purple-400 border border-gray-300"
+                  className="w-full p-3 rounded-lg bg-panel-raised text-spark placeholder-steel-dim focus:ring-2 focus:ring-ember-core border border-line"
                   placeholder="Module Description"
                   value={module.description}
                   onChange={(e) =>
@@ -995,7 +1024,7 @@ const EditCourse = () => {
 
         {/* Add Module */}
         <button
-          className="bg-purple-500 px-6 py-3 rounded text-white font-bold mt-4 w-full hover:bg-purple-600 transition"
+          className="bg-ember-core px-6 py-3 rounded text-spark font-bold mt-4 w-full hover:bg-ember-core-dim transition"
           onClick={() =>
             handleChange("modules", [
               ...(courseData.modules || []),
@@ -1016,7 +1045,7 @@ const EditCourse = () => {
 
       {/* Final Project */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold text-center text-gray-900">Final Project</h2>
+        <h2 className="text-2xl font-semibold text-center text-spark">Final Project</h2>
         <FinalProjectEditor
           finalProject={
             courseData.finalProject || {
@@ -1032,34 +1061,17 @@ const EditCourse = () => {
 
       {/* Save All */}
       <button
-        className="mt-6 bg-purple-500 w-40 px-6 py-3 rounded text-white font-bold hover:bg-purple-600 transition"
+        className="mt-6 bg-ember-core w-40 px-6 py-3 rounded text-spark font-bold hover:bg-ember-core-dim transition"
         onClick={handleSaveAll}
       >
         💾 Save All
       </button>
 
-      <button
-        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg mt-4 mx-3"
-        onClick={async () => {
-          if (
-            !window.confirm(
-              "Are you sure you want to delete this course? This action cannot be undone!"
-            )
-          ) {
-            return;
-          }
-
-          try {
-            await API.delete(`/courses/${selectedCourseKey}`);
-            alert("Course deleted successfully!");
-            window.location.href = "/admin/courses";
-          } catch (err) {
-            alert(err.response?.data?.message || "Error deleting course");
-          }
-        }}
-      >
-        Delete Course
-      </button>
+      {/* Takedown, restore, and hard delete now live only in the
+          superadmin dashboard's "Courses" tab (CoursesAdmin.jsx) — this
+          editor is teacher-only (routes/courses.js's courseOwnerAuth no
+          longer grants superadmin a bypass), so those controls never
+          belonged here. */}
     </div>
   );
 };

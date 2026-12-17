@@ -1,15 +1,43 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FaChevronDown } from "react-icons/fa";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import ImageCarousel from "../components/home/ImageCarousel";
-import axios from "axios";
-import API from "../api"; // your axios instance
+import TeamSection from "../components/TeamSection";
+import API from "../api";
+import Seo from "../components/Seo";
+
+const steps = [
+  { title: "Pick a course", detail: "Full stack, backend, or frontend tracks — built around real tools, not slides." },
+  { title: "Work through modules", detail: "Each module pairs a short lesson with a hands-on lab you actually build." },
+  { title: "Prove it in a lab", detail: "Ship the deliverable, then check your understanding with a graded quiz." },
+  { title: "Earn your certificate", detail: "Finish the track and the final project to unlock a certificate of completion." },
+];
+
+const faqs = [
+  {
+    q: "Do I need to subscribe to buy a single course?",
+    a: "No — each course can be bought on its own. The all-access subscription is only worth it once you're working through more than one or two tracks.",
+  },
+  {
+    q: "Is the certificate tied to a specific course?",
+    a: "Yes — a certificate is issued per course, once you've completed every module and its final project. It isn't a generic platform badge.",
+  },
+  {
+    q: "Who teaches the courses?",
+    a: "Courses come from independent teachers who build and manage their own tracks on Skill Forge, alongside tracks from the Skill Forge team itself.",
+  },
+  {
+    q: "Can I get a refund?",
+    a: "Reach out through the contact details in the team section below and we'll sort it out on a case-by-case basis.",
+  },
+];
 
 const Home = () => {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [openFaq, setOpenFaq] = useState(null);
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -18,7 +46,7 @@ const Home = () => {
         setCourses(res.data);
       } catch (err) {
         console.error(err);
-        setError("Failed to load courses");
+        setError("Couldn't load courses right now — try refreshing.");
       } finally {
         setLoading(false);
       }
@@ -26,203 +54,211 @@ const Home = () => {
     fetchCourses();
   }, []);
 
+  const moduleCount = courses.reduce((sum, c) => sum + (c.modules?.length || 0), 0);
+  const labCount = courses.reduce(
+    (sum, c) => sum + (c.modules?.reduce((s, m) => s + (m.labs?.length || 0), 0) || 0),
+    0
+  );
+  const certCount = courses.filter((c) => c.certificate).length;
+
+  const heroModules =
+    courses[0]?.modules?.slice(0, 4).map((m) => m.title).filter(Boolean) || [
+      "Foundations",
+      "Core concepts",
+      "Hands-on lab",
+      "Graded quiz",
+    ];
+
   return (
     <>
+      <Seo
+        title="Skill Forge — Full Stack, Backend & Frontend Courses"
+        description="Structured modules, hands-on labs, and graded quizzes for full stack, backend, and frontend development — build a real portfolio project in every course."
+        path="/"
+      />
       <Header />
 
-      {/* Hero Section */}
-      <section
-  className="relative text-white px-6 py-24 h-[100vh] flex items-center justify-center"
-  style={{
-    backgroundImage: 'url("/new-img/hero.jpg")',
-    backgroundSize: 'cover',
-    backgroundPosition: 'center'
-  }}
->
-  {/* Dark Overlay */}
-  <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"></div>
+      {/* Hero */}
+      <section className="bg-ink px-6 pt-16 pb-24">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-16 items-center">
+          <div>
+            <h1 className="font-display text-5xl md:text-6xl font-semibold text-spark leading-[1.05] mb-6">
+              Learn to build.
+              <br />
+              Not just watch.
+            </h1>
+            <p className="text-lg text-steel max-w-xl mb-10 leading-relaxed">
+              Skill Forge courses are structured as modules, labs, and quizzes —
+              every lesson ends with something you built yourself, graded, and
+              ready for your portfolio.
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                to="/courses"
+                className="px-7 py-3.5 rounded-lg bg-ember-core hover:bg-ember-core-dim text-spark font-medium transition-colors"
+              >
+                Browse courses
+              </Link>
+              <Link
+                to="/pricing"
+                className="px-7 py-3.5 rounded-lg border border-line text-steel hover:text-spark hover:border-steel-dim transition-colors"
+              >
+                View pricing
+              </Link>
+            </div>
+          </div>
 
-  {/* CONTENT (Centered) */}
-  <div className="relative z-10 max-w-4xl text-center">
-    <h1 className="text-5xl md:text-6xl font-extrabold leading-tight mb-6">
-      Master Software Development & AI — From Zero to Pro
-    </h1>
+          {/* Module stack visual — built from the first real course's modules */}
+          <div className="relative h-80 hidden sm:block" aria-hidden="true">
+            <div className="absolute inset-0 bg-ember-core/20 blur-3xl rounded-full" />
+            {heroModules.map((title, i) => (
+              <div
+                key={i}
+                className="absolute left-0 right-0 bg-panel border border-line rounded-xl px-5 py-4 shadow-xl"
+                style={{
+                  top: `${i * 56}px`,
+                  transform: `translateX(${i * 18}px) rotate(${i % 2 === 0 ? -1.5 : 1.5}deg)`,
+                  zIndex: 10 - i,
+                }}
+              >
+                <span className="font-mono text-xs text-ember-hot">Module 0{i + 1}</span>
+                <p className="text-spark font-medium mt-1 truncate">{title}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-    <p className="text-lg md:text-xl text-gray-200 mb-10 max-w-2xl mx-auto">
-      Access professionally built courses on Web Development, AI, Machine Learning, Data Science, DevOps, Blockchain and more. Learn from beginner to expert level.
-    </p>
+      {/* Stats — computed from real course data, not placeholder marketing numbers */}
+      <section className="border-y border-line bg-panel/40">
+        <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+          {[
+            { value: courses.length, label: "Courses" },
+            { value: moduleCount, label: "Modules" },
+            { value: labCount, label: "Hands-on labs" },
+            { value: certCount, label: "Certificate tracks" },
+          ].map((stat) => (
+            <div key={stat.label}>
+              <p className="font-mono text-3xl md:text-4xl text-spark">{stat.value}</p>
+              <p className="text-sm text-steel-dim mt-1">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-    <div className="flex justify-center flex-wrap gap-4">
-      <Link
-        to="/signup"
-        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-lg shadow-lg transition duration-300"
-      >
-        Get Started
-      </Link>
-
-      <Link
-        to="/login"
-        className="bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 px-8 py-3 rounded-lg font-semibold transition duration-300"
-      >
-        Login
-      </Link>
-    </div>
-  </div>
-</section>
-
-
-      {/* Featured Courses Section */}
-      <section className="py-16 px-6 bg-gray-50 text-gray-900">
+      {/* Featured courses */}
+      <section className="px-6 py-20">
         <div className="max-w-7xl mx-auto">
-          <p className="text-lg text-blue-600 mb-2">Featured Tracks</p>
-          <h2 className="text-4xl mb-6 font-bold">Top Software Courses</h2>
-          <p className="text-base text-gray-700 mb-10">
-            Explore our most popular courses and accelerate your journey into software engineering and AI.
-          </p>
+          <div className="flex items-end justify-between mb-10 gap-4 flex-wrap">
+            <div>
+              <h2 className="font-display text-3xl font-semibold text-spark mb-2">Featured courses</h2>
+              <p className="text-steel">A few of the tracks students start with most.</p>
+            </div>
+            <Link to="/courses" className="text-ember-hot hover:text-spark transition-colors font-medium">
+              View all courses
+            </Link>
+          </div>
 
           {loading ? (
-            <p className="text-blue-600">Loading courses...</p>
+            <p className="text-steel">Loading courses...</p>
           ) : error ? (
-            <p className="text-red-500">{error}</p>
+            <p className="text-ember-hot">{error}</p>
+          ) : courses.length === 0 ? (
+            <p className="text-steel">No courses published yet — check back soon.</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {courses.slice(0, 3).map((course, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-transform duration-300 hover:scale-105"
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {courses.slice(0, 3).map((course) => (
+                <Link
+                  key={course._id}
+                  to={`/courses/${course._id}`}
+                  className="group bg-panel border border-line rounded-xl overflow-hidden hover:border-ember-core/60 transition-colors"
                 >
-                  <img
-                    src={course.image}
-                    alt={course.title}
-                    className="w-full h-48 object-cover border-b border-gray-200"
-                  />
-                  <div className="p-6">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2 tracking-tight">
-                      {course.title}
-                    </h3>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Instructor: {course?.instructor?.name || course?.instructor}
-                    </p>
-                    <Link
-                      to={`/courses/${encodeURIComponent(course.title)}`}
-                      className="inline-block px-6 py-2 font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition duration-300 text-center"
-                    >
-                      View Course →
-                    </Link>
+                  <div className="h-40 bg-panel-raised overflow-hidden">
+                    {course.image && (
+                      <img
+                        src={course.image}
+                        alt={course.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    )}
                   </div>
-                </div>
+                  <div className="p-5">
+                    <h3 className="text-spark font-medium mb-1">{course.title}</h3>
+                    <p className="text-sm text-steel-dim">
+                      {course.instructor?.name || "Skill Forge"} · {course.modules?.length || 0} modules
+                    </p>
+                  </div>
+                </Link>
               ))}
             </div>
           )}
         </div>
       </section>
 
-      {/* Image Carousel / Why Choose Us */}
-      <section className="py-20 px-6 bg-white text-gray-900">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-12">
-          <div>
-            <h2 className="text-3xl font-extrabold mb-4 leading-tight">
-              Why Choose SkillForge
-            </h2>
-            <p className="text-gray-700 text-lg mb-6">
-              Learn at your own pace, get real-world projects, and build a portfolio that employers love.
-            </p>
-            <Link
-              to="/courses"
-              className="inline-block mt-2 px-6 py-2 font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition duration-300"
-            >
-              Explore All Courses →
-            </Link>
-          </div>
-
-          <div className="w-full h-64 md:h-80 rounded-xl overflow-hidden shadow-lg">
-            <ImageCarousel />
-          </div>
-        </div>
-      </section>
-
-
-      {/* ---------------- WHY CHOOSE US ---------------- */}
-      <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <h2 className="text-4xl font-extrabold text-center text-gray-900 mb-14">
-            Why Choose <span className="text-blue-600">SkillForge?</span>
-          </h2>
-
-          <div className="grid md:grid-cols-3 gap-10">
-
-            {[
-              {
-                title: "Expert Instructors",
-                desc: "Learn directly from industry veterans and certified professionals.",
-                icon: "🎓",
-              },
-              {
-                title: "Flexible Learning",
-                desc: "Study anytime, anywhere — with easy access on all devices.",
-                icon: "⏳",
-              },
-              {
-                title: "Certified Courses",
-                desc: "Receive globally recognized certifications to boost your career.",
-                icon: "📜",
-              },
-            ].map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-white p-10 rounded-2xl shadow-lg hover:shadow-2xl transition-all cursor-pointer border border-gray-100 hover:scale-[1.03]"
-              >
-                <div className="text-5xl mb-4">{item.icon}</div>
-                <h4 className="text-xl font-bold mb-2 text-gray-900">{item.title}</h4>
-                <p className="text-gray-600">{item.desc}</p>
+      {/* How it works — genuinely sequential, so numbering earns its place */}
+      <section className="px-6 py-20 border-t border-line bg-panel/30">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="font-display text-3xl font-semibold text-spark mb-12">How a course works</h2>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            {steps.map((step, i) => (
+              <div key={step.title} className="relative pl-0">
+                <p className="font-mono text-ember-hot text-sm mb-3">0{i + 1}</p>
+                <h3 className="text-spark font-medium mb-2">{step.title}</h3>
+                <p className="text-sm text-steel leading-relaxed">{step.detail}</p>
               </div>
             ))}
-
           </div>
         </div>
       </section>
 
-      {/* ---------------- STATS ---------------- */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 text-center gap-10">
+      <TeamSection />
 
-            {[
-              { value: "10k+", label: "Students" },
-              { value: "500+", label: "Courses" },
-              { value: "120+", label: "Instructors" },
-              { value: "98%", label: "Satisfaction Rate" },
-            ].map((stat, idx) => (
-              <div key={idx} className="group">
-                <h3 className="text-5xl font-extrabold text-gray-900 group-hover:text-blue-600 transition">
-                  {stat.value}
-                </h3>
-                <p className="text-gray-600 mt-1">{stat.label}</p>
-              </div>
-            ))}
-
+      {/* FAQ */}
+      <section className="px-6 py-20 border-t border-line bg-panel/30">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="font-display text-3xl font-semibold text-spark mb-10">Frequently asked questions</h2>
+          <div className="space-y-3">
+            {faqs.map((item, i) => {
+              const isOpen = openFaq === i;
+              return (
+                <div key={item.q} className="bg-panel border border-line rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? null : i)}
+                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                    aria-expanded={isOpen}
+                  >
+                    <span className="text-spark font-medium">{item.q}</span>
+                    <FaChevronDown
+                      size={14}
+                      className={`text-steel-dim shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className="px-5 pb-4 text-sm text-steel leading-relaxed">{item.a}</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-
-
-
-
-      {/* Call-to-Action / Subscribe */}
-      <section className="bg-blue-600 text-white py-20 px-6">
-        <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-3xl font-extrabold mb-4 leading-tight">
-            Ready to build your future in tech?
+      {/* CTA */}
+      <section className="px-6 py-20">
+        <div className="max-w-7xl mx-auto bg-gradient-to-br from-panel to-panel-raised border border-line rounded-2xl px-10 py-14 text-center">
+          <h2 className="font-display text-3xl md:text-4xl font-semibold text-spark mb-4">
+            Start building your first module today
           </h2>
-          <p className="text-lg mb-8">
-            Join SkillForge today — get access to all courses, real-world projects, and community support.
+          <p className="text-steel mb-8 max-w-xl mx-auto">
+            Create a free account, pick a track, and ship your first lab this week.
           </p>
           <Link
             to="/signup"
-            className="inline-block px-8 py-3 bg-white text-blue-600 font-medium rounded-lg hover:bg-gray-100 transition duration-300"
+            className="inline-block px-8 py-3.5 rounded-lg bg-ember-core hover:bg-ember-core-dim text-spark font-medium transition-colors"
           >
-            Get Started Now
+            Create your account
           </Link>
         </div>
       </section>

@@ -1,43 +1,32 @@
 import React from 'react';
 import { CheckCircle } from 'lucide-react';
 
-const WeeklyProgress = ({ progress = 0, whiteTheme = false }) => {
-  const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  const completedDays = [true, true, false, false, false, false, false];
-
-  const bgClass = whiteTheme ? 'bg-gray-100' : 'bg-gray-900';
-  const textClass = whiteTheme ? 'text-gray-800' : 'text-gray-400';
-  const borderClass = whiteTheme ? 'border-gray-300' : 'border-gray-600';
+// Shows the learner's real course-completion percentage. This used to show
+// a "weekly goal" calendar with hardcoded, always-the-same fake completed
+// days — there's no backend data on daily activity to back that, so it's
+// replaced with an honest progress bar driven by the real `progress` value.
+const WeeklyProgress = ({ progress = 0 }) => {
+  const clamped = Math.max(0, Math.min(100, progress));
 
   return (
     <div className="mb-8">
-      <h3 className={`${whiteTheme ? 'text-gray-700' : 'text-purple-300'} font-semibold mb-2`}>
-        Weekly goal progress tracker
-      </h3>
-      <p className={`${textClass} text-sm mb-4`}>
-        You're making great progress! {completedDays.filter(Boolean).length} out of 7 days completed this week.
+      <h3 className="text-steel font-semibold mb-2">Course progress</h3>
+      <p className="text-steel-dim text-sm mb-3">
+        {clamped >= 100 ? "All modules complete — nice work!" : `${clamped}% of this course complete.`}
       </p>
 
-      <div className="flex items-center space-x-2 mb-4">
-        {weekDays.map((day, index) => (
-          <div key={index} className="flex flex-col items-center">
-            <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium border ${borderClass} ${
-                completedDays[index]
-                  ? 'bg-green-100 text-green-600 border-green-400'
-                  : `${bgClass} ${textClass}`
-              }`}
-            >
-              {completedDays[index] ? <CheckCircle className="w-4 h-4" /> : day}
-            </div>
-            <span className={`text-xs mt-1 ${textClass}`}>{day}</span>
-          </div>
-        ))}
+      <div className="h-2 rounded-full bg-panel-raised overflow-hidden">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-ember-core to-ember-hot transition-all"
+          style={{ width: `${clamped}%` }}
+        />
       </div>
 
-      <button className={`${whiteTheme ? 'text-blue-600' : 'text-purple-400'} text-sm hover:underline`}>
-        Edit my goal
-      </button>
+      {clamped >= 100 && (
+        <div className="flex items-center gap-1.5 text-green-400 text-sm mt-2">
+          <CheckCircle className="w-4 h-4" /> Course complete
+        </div>
+      )}
     </div>
   );
 };

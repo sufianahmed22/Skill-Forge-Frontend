@@ -26,25 +26,25 @@ const CourseSection = ({
     if (typeof isContentCompleted === "function" && isContentCompleted(idx)) {
       return <CheckCircle className="w-5 h-5 text-green-400" />;
     }
-    return <Circle className="w-5 h-5 text-gray-600" />;
+    return <Circle className="w-5 h-5 text-steel" />;
   };
 
   return (
     <div className="p-4 space-y-4">
       <div className="mb-10">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-semibold text-black flex items-center">
+          <h1 className="text-2xl font-semibold text-spark flex items-center">
             {currentCourse.title}
           </h1>
           <div className="flex items-center space-x-2">
-            <CheckCircle className="w-5 h-5 text-green-800" />
-            <span className="text-sm font-medium text-green-800">
+            <CheckCircle className="w-5 h-5 text-green-400" />
+            <span className="text-sm font-medium text-green-400">
               {completedModules}/{totalModules} Complete
             </span>
           </div>
         </div>
 
-        <div className="flex items-center space-x-6 text-sm text-black mb-6">
+        <div className="flex items-center space-x-6 text-sm text-spark mb-6">
           <div className="flex items-center space-x-2">
             <CheckCircle className="w-4 h-4" />
             <span>{completedModules} modules completed</span>
@@ -59,42 +59,42 @@ const CourseSection = ({
           </div>
         </div>
 
-        <p className="text-gray-700 leading-relaxed mb-4">
+        <p className="text-steel leading-relaxed mb-4">
           {currentCourse.longDescription?.split("\n")[0] ||
             currentCourse.shortDescription}
         </p>
       </div>
 
       {/* Accordion Section */}
-      <div className="border rounded-lg border-gray-300 bg-white shadow-sm transition">
+      <div className="border rounded-lg border-line bg-panel shadow-sm transition">
         <div
           className="flex justify-between items-center cursor-pointer px-4 py-3"
           onClick={() => toggleSection(index)}
         >
           <div className="flex items-center gap-3">
             {expanded ? (
-              <ChevronUp className="w-5 h-5 text-blue-500" />
+              <ChevronUp className="w-5 h-5 text-blue-400" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-blue-500" />
+              <ChevronDown className="w-5 h-5 text-blue-400" />
             )}
             <div>
-              <span className="font-medium text-gray-900">{course.title}</span>
-              <p className="text-sm text-gray-500 mt-0.5">{course.description}</p>
+              <span className="font-medium text-spark">{course.title}</span>
+              <p className="text-sm text-steel-dim mt-0.5">{course.description}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-500">{course.duration}</span>
+            <span className="text-sm text-steel-dim">{course.duration}</span>
             <div className="flex items-center gap-1">
               {course.completed ? (
                 <>
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-sm font-medium text-green-500">Complete</span>
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span className="text-sm font-medium text-green-400">Complete</span>
                 </>
               ) : (
                 <>
-                  <Circle className="w-5 h-5 text-gray-400" />
-                  <span className="text-sm font-medium text-gray-500">In Progress</span>
+                  <Circle className="w-5 h-5 text-steel-dim" />
+                  <span className="text-sm font-medium text-steel-dim">In Progress</span>
                 </>
               )}
             </div>
@@ -112,12 +112,12 @@ const CourseSection = ({
                 <div
                   key={i}
                   onClick={() => setActiveIndex(idx)}
-                  className="flex items-center gap-3 p-3 rounded border border-gray-200 hover:bg-gray-50 cursor-pointer transition"
+                  className="flex items-center gap-3 p-3 rounded border border-line hover:bg-panel-raised cursor-pointer transition"
                 >
-                  <Play className="w-5 h-5 text-blue-500" />
+                  <Play className="w-5 h-5 text-blue-400" />
                   <div className="flex-1">
-                    <div className="font-medium text-gray-900">{video.label}</div>
-                    <div className="text-sm text-gray-500">Video Lecture</div>
+                    <div className="font-medium text-spark">{video.label}</div>
+                    <div className="text-sm text-steel-dim">Video Lecture</div>
                   </div>
                   {getCompletionIcon(idx)}
                 </div>
@@ -133,12 +133,12 @@ const CourseSection = ({
                 <div
                   key={i}
                   onClick={() => setActiveIndex(idx)}
-                  className="flex items-center gap-3 p-3 rounded border border-gray-200 hover:bg-gray-50 cursor-pointer transition"
+                  className="flex items-center gap-3 p-3 rounded border border-line hover:bg-panel-raised cursor-pointer transition"
                 >
                   <Download className="w-5 h-5 text-yellow-500" />
                   <div className="flex-1">
-                    <div className="font-medium text-gray-900">{pdf.label}</div>
-                    <div className="text-sm text-gray-500">PDF Resource</div>
+                    <div className="font-medium text-spark">{pdf.label}</div>
+                    <div className="text-sm text-steel-dim">PDF Resource</div>
                   </div>
                   {getCompletionIcon(idx)}
                 </div>
@@ -154,13 +154,13 @@ const CourseSection = ({
                 <div
                   key={i}
                   onClick={() => setActiveIndex(idx)}
-                  className="flex items-center justify-between gap-3 p-3 rounded border border-gray-200 hover:bg-gray-50 cursor-pointer transition"
+                  className="flex items-center justify-between gap-3 p-3 rounded border border-line hover:bg-panel-raised cursor-pointer transition"
                 >
                   <div className="flex items-center gap-2 flex-1">
-                    <FlaskConical className="w-5 h-5 text-purple-500" />
+                    <FlaskConical className="w-5 h-5 text-ember-hot" />
                     <div>
-                      <span className="font-semibold text-gray-900">{lab.title}</span>
-                      <div className="text-sm text-gray-500">{lab.shortDescription || lab.description}</div>
+                      <span className="font-semibold text-spark">{lab.title}</span>
+                      <div className="text-sm text-steel-dim">{lab.shortDescription || lab.description}</div>
                     </div>
                   </div>
                   {getCompletionIcon(idx)}
@@ -176,16 +176,16 @@ const CourseSection = ({
                 );
                 return (
                   <div className="mt-4 space-y-2">
-                    <div className="text-sm font-medium text-blue-600">
+                    <div className="text-sm font-medium text-blue-400">
                       Quiz: {course.quiz.title}
                     </div>
                     <div
-                      className="flex items-center justify-between p-3 rounded border border-gray-200 hover:bg-gray-50 cursor-pointer transition"
+                      className="flex items-center justify-between p-3 rounded border border-line hover:bg-panel-raised cursor-pointer transition"
                       onClick={() => setActiveIndex(idx)}
                     >
                       <div>
-                        <div className="font-semibold text-gray-900">Take Quiz</div>
-                        <div className="text-sm text-gray-500">{course.quiz.questions?.length || 0} questions</div>
+                        <div className="font-semibold text-spark">Take Quiz</div>
+                        <div className="text-sm text-steel-dim">{course.quiz.questions?.length || 0} questions</div>
                       </div>
                       {getCompletionIcon(idx)}
                     </div>

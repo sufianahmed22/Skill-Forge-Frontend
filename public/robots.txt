@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /student/
+Disallow: /teacher
+Disallow: /billing/
+Disallow: /payment/
+
+Sitemap: https://skillforgewrt.netlify.app/sitemap.xml

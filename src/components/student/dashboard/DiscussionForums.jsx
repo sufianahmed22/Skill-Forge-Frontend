@@ -53,18 +53,18 @@ const DiscussionForums = () => {
 
   if (loading) {
     return (
-      <div className="p-6 flex items-center justify-center bg-white rounded-lg shadow-md">
-        <div className="text-purple-500">Loading discussions...</div>
+      <div className="p-6 flex items-center justify-center bg-panel rounded-lg shadow-md">
+        <div className="text-ember-hot">Loading discussions...</div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 bg-white rounded-lg shadow-md">
-      <h2 className="text-xl font-bold mb-4 text-purple-600">Discussion Forums</h2>
+    <div className="p-6 bg-panel rounded-lg shadow-md">
+      <h2 className="text-xl font-bold mb-4 text-ember-hot">Discussion Forums</h2>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-100 border border-red-400 rounded text-red-700 flex items-center">
+        <div className="mb-4 p-3 bg-red-500/15 border border-red-500/50 rounded text-red-700 flex items-center">
           <AlertTriangle className="w-4 h-4 mr-2" />
           {error}
         </div>
@@ -77,14 +77,14 @@ const DiscussionForums = () => {
             onChange={(e) => setNewPost(e.target.value)}
             onKeyPress={handleKeyPress}
             placeholder="Write your question or comment... (Press Enter to post)"
-            className="flex-1 p-3 rounded border border-gray-300 bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-400 resize-none"
+            className="flex-1 p-3 rounded border border-line bg-panel-raised text-spark focus:outline-none focus:ring-2 focus:ring-ember-core resize-none"
             rows={3}
             disabled={submitting}
           />
           <button
             onClick={handleAddPost}
             disabled={submitting || !newPost.trim()}
-            className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white px-4 py-3 rounded flex items-center disabled:cursor-not-allowed transition-colors"
+            className="bg-ember-core hover:bg-ember-core-dim disabled:opacity-50 text-spark px-4 py-3 rounded flex items-center disabled:cursor-not-allowed transition-colors"
           >
             <Send className="w-4 h-4 mr-1" />
             {submitting ? 'Posting...' : 'Post'}
@@ -93,18 +93,18 @@ const DiscussionForums = () => {
       </div>
 
       {posts.length === 0 ? (
-        <div className="text-center text-gray-500 py-8">
+        <div className="text-center text-steel-dim py-8">
           No discussions yet. Start the conversation!
         </div>
       ) : (
         <div className="space-y-4">
           {posts.map((post) => (
-            <div key={post._id} className="bg-gray-50 p-4 rounded-md border border-gray-200">
+            <div key={post._id} className="bg-panel-raised p-4 rounded-md border border-line">
               <p>
-                <span className="text-purple-600 font-medium">{post.user}:</span>{' '}
+                <span className="text-ember-hot font-medium">{post.user}:</span>{' '}
                 {post.content}
               </p>
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-steel-dim mt-2">
                 {post.date} • {post.replies} {post.replies === 1 ? 'reply' : 'replies'}
               </p>
             </div>

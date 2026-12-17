@@ -20,6 +20,25 @@ export const fetchCourses = createAsyncThunk(
   }
 );
 
+// Fetch only the logged-in teacher's own courses (same shape as
+// fetchCourses — stored in the same state.courses.courses dict — so
+// EditCourse/Earnings/CourseStats work unmodified, just scoped to fewer
+// courses).
+export const fetchMyCourses = createAsyncThunk(
+  "courses/fetchMyCourses",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await API.get("/courses/mine");
+      const coursesObj = {};
+      res.data.forEach((c) => (coursesObj[c._id] = c));
+      return coursesObj;
+    } catch (err) {
+      console.error("Fetch my courses error:", err.response?.data || err.message);
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
+
 // Save course
 export const saveCourse = createAsyncThunk(
   "courses/saveCourse",
@@ -90,6 +109,13 @@ const coursesSlice = createSlice({
       })
       .addCase(fetchCourses.rejected, (_, action) => {
         console.error("Fetch courses rejected:", action.payload);
+      })
+      .addCase(fetchMyCourses.fulfilled, (state, action) => {
+        state.courses = action.payload;
+        state.selectedCourse = Object.keys(action.payload)[0] || "new";
+      })
+      .addCase(fetchMyCourses.rejected, (_, action) => {
+        console.error("Fetch my courses rejected:", action.payload);
       })
       .addCase(saveCourse.fulfilled, (state, action) => {
         const courseKey = action.payload._id;

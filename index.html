@@ -2,9 +2,50 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sill Forex</title>
+    <meta name="theme-color" content="#0c0b12" />
+
+    <!-- Preconnect before the stylesheet link (not a render-blocking CSS
+         @import) so the fonts start fetching as early as possible without
+         delaying the rest of the CSS. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+
+    <title>Skill Forge — Learn to build, not just watch</title>
+    <meta
+      name="description"
+      content="Skill Forge teaches full stack, backend, and frontend development through structured modules, hands-on labs, and graded quizzes — every lesson ends with something real for your portfolio."
+    />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Static defaults for scrapers that don't execute JavaScript (most
+         social-media link previews). Per-page values are set dynamically
+         by the Seo component once React mounts, for everything else. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Skill Forge" />
+    <meta property="og:title" content="Skill Forge — Learn to build, not just watch" />
+    <meta
+      property="og:description"
+      content="Full stack, backend, and frontend courses built around modules, hands-on labs, and graded quizzes."
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Skill Forge",
+        "url": "https://skillforgewrt.netlify.app",
+        "description": "Skill Forge teaches full stack, backend, and frontend development through structured modules, hands-on labs, and graded quizzes.",
+        "sameAs": []
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

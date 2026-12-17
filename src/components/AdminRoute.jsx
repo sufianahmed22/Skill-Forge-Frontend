@@ -7,7 +7,7 @@ const AdminRoute = ({ children }) => {
   const { isAuthenticated, currentUser } = useSelector((state) => state.auth);
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (currentUser?.role !== "admin") return <Navigate to="/" replace />;
+  if (currentUser?.role !== "superadmin") return <Navigate to="/" replace />;
 
   return children;
 };

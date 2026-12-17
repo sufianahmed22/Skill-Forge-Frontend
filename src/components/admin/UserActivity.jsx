@@ -1,35 +1,49 @@
 // src/components/admin/UserActivity.jsx
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { FaUser, FaEnvelope, FaDollarSign, FaCrown } from 'react-icons/fa';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchUsers } from '../../redux/slices/usersSlice';
 
 const UserActivity = () => {
-  const users = useSelector((state) => state.users) || [];
+  const dispatch = useDispatch();
+  const { list: users, loading, error } = useSelector((state) => state.users);
 
-  if (!users.length) return <p className="text-white text-center mt-8">No users found.</p>;
+  useEffect(() => {
+    dispatch(fetchUsers());
+  }, [dispatch]);
+
+  if (loading) {
+    return <p className="text-spark text-center mt-8">Loading users...</p>;
+  }
+
+  if (error) {
+    return <p className="text-ember-hot text-center mt-8">Failed to load users: {error}</p>;
+  }
+
+  if (!users.length) return <p className="text-spark text-center mt-8">No users found.</p>;
 
   return (
-    <div className="text-white p-6">
+    <div className="text-spark p-6">
       <h1 className="text-3xl font-bold mb-6 text-center">User Login & Course Activity</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {users.map((user) => (
           <div
-            key={user.id}
-            className="bg-gradient-to-br from-[#0f0f2f] via-[#1a1a40] to-[#0c0c1f] border border-purple-500 rounded-2xl p-5 shadow hover:shadow-lg transition-transform"
+            key={user._id}
+            className="bg-gradient-to-br from-panel to-panel-raised border border-ember-core/60 rounded-2xl p-5 shadow hover:shadow-lg transition-transform"
           >
             <div className="mb-4">
               <h2 className="text-xl font-semibold flex items-center gap-2">
-                <FaUser className="text-purple-300" /> {user.name}
+                <FaUser className="text-steel" /> {user.name}
               </h2>
-              <p className="text-gray-400 flex items-center gap-2 text-sm mt-1">
+              <p className="text-steel-dim flex items-center gap-2 text-sm mt-1">
                 <FaEnvelope /> {user.email}
               </p>
             </div>
 
             <div className="mb-3">
-              <h3 className="text-sm text-gray-400 mb-1">Selected Categories:</h3>
-              <ul className="list-disc list-inside text-purple-300 text-sm">
+              <h3 className="text-sm text-steel-dim mb-1">Selected Categories:</h3>
+              <ul className="list-disc list-inside text-steel text-sm">
                 {user.selectedCategories?.length
                   ? user.selectedCategories.map((cat, i) => <li key={i}>{cat}</li>)
                   : <li>No courses yet</li>}
