@@ -6,7 +6,7 @@
 // VITE_SITE_URL can also be set in .env.local / your hosting provider's
 // env vars to override this without touching code.
 export const SITE_URL = (
-  import.meta.env.VITE_SITE_URL || "https://www.skillforge.example"
+  import.meta.env.VITE_SITE_URL || "https://skillforge.sufianahmed.dev"
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "Skill Forge";

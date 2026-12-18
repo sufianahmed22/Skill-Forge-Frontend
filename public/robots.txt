@@ -6,4 +6,4 @@ Disallow: /teacher
 Disallow: /billing/
 Disallow: /payment/
 
-Sitemap: https://skillforgewrt.netlify.app/sitemap.xml
+Sitemap: https://skillforge.sufianahmed.dev/sitemap.xml

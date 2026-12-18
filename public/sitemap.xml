@@ -1,56 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Static routes only. Course detail pages (/courses/:id) are per-course and
-  change as courses are added/removed, so they aren't listed here — add a
-  build step that fetches /api/courses and appends a <url> per course once
-  a production domain and a stable deploy pipeline are in place. Until
-  then, course pages are still discoverable via the "View course" links on
-  /courses, which is enough for Google to find and index them even without
-  a sitemap entry.
--->
+<!-- Static routes only — fetching courses from http://localhost:5000/api/courses failed during this build, so course pages are not listed this time. They'll reappear on the next successful build. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://skillforgewrt.netlify.app/</loc>
+    <loc>https://skillforge.sufianahmed.dev/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/courses</loc>
+    <loc>https://skillforge.sufianahmed.dev/courses</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/pricing</loc>
+    <loc>https://skillforge.sufianahmed.dev/pricing</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/signup</loc>
+    <loc>https://skillforge.sufianahmed.dev/signup</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/login</loc>
+    <loc>https://skillforge.sufianahmed.dev/login</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/about</loc>
+    <loc>https://skillforge.sufianahmed.dev/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/privacy</loc>
+    <loc>https://skillforge.sufianahmed.dev/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/terms</loc>
+    <loc>https://skillforge.sufianahmed.dev/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://skillforgewrt.netlify.app/refund-policy</loc>
+    <loc>https://skillforge.sufianahmed.dev/refund-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
